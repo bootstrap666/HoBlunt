@@ -1,21 +1,29 @@
 import numpy as np
 
 class Haar_matrix:
-    def __init__(self,max_level):
 
+    def __init__(self, max_level):
+        self.max_level = self._validate_max_level(max_level)
+        self.transform_matrix = self._build_matrix()
+
+    @staticmethod
+    def _validate_max_level(max_level):
         if not isinstance(max_level, (int, np.integer)) or isinstance(max_level, bool):
             raise TypeError("max_level must be an integer")
 
         if max_level < 1:
             raise ValueError("max_level must be greater than zero")
 
-        self.max_level = max_level
+        return max_level
 
-        N = 2**max_level
-        self.transform_matrix = np.zeros((N,N), dtype=float)
+    def _build_matrix(self):
+        # Construção da matriz Haar convencional
+        N = 2**self.max_level
+        matrix = np.zeros((N,N), dtype=float)
 
         for k in range(N):
-            self.transform_matrix[:, k] = self._haar_vector(N, k)
+            matrix[:, k] = self._haar_vector(N, k)
+        return matrix
 
     def _haar_vector(self, N, k):
         if k == 0:

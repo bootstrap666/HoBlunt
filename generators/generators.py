@@ -243,6 +243,7 @@ class SpeechFileGenerator(ARGenerator):
         self,
         filename,
         coefficients_filename,
+        sample_rate=None,
         process_variance=1.0,
         warmup_samples=1000,
         rng=None,
@@ -265,8 +266,9 @@ class SpeechFileGenerator(ARGenerator):
             rng,
         )
 
-        self.samples, _ = librosa.load(filename, sr=None, mono=True)
+        self.samples, _ = librosa.load(filename, sr=sample_rate, mono=True)
         self.cursor = 0
+        self.samples = np.sqrt(process_variance) * self.samples/np.std(self.samples)
 
     def generate(self, n_samples):
         n_samples = int(n_samples)
